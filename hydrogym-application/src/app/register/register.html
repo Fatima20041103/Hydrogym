@@ -1,0 +1,18 @@
+<div class="container">
+  <div class="card">
+    <h1 class="logo">HYDRO<span>GYM</span></h1>
+    <h2 class="title">Register</h2>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <input class="input" name="username" placeholder="Username" [(ngModel)]="form.username" />
+    <input class="input" name="email" type="email" placeholder="Email" [(ngModel)]="form.email" />
+    <input class="input" name="password" type="password" placeholder="Password" [(ngModel)]="form.password" />
+    <input class="input" name="weight" type="number" placeholder="Weight (kg)" [(ngModel)]="form.weight" />
+    <input class="input" name="height" type="number" placeholder="Height (cm)" [(ngModel)]="form.height" />
+    <select class="input" name="goal" [(ngModel)]="form.goal">
+      <option value="muscle_gain">Muscle Gain 💪</option>
+      <option value="fat_loss">Fat Loss 🔥</option>
+    </select>
+    <button class="btn" (click)="handleRegister()">Create Account</button>
+    <p class="link">Already have an account? <span class="link-span" routerLink="/login">Login</span></p>
+  </div>
+</div>

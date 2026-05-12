@@ -1,0 +1,333 @@
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">HYDRO<span>GYM</span></div>
+    <div *ngFor="let item of [{id:'dashboard',icon:'◉',label:'Dashboard'},{id:'programmes',icon:'◈',label:'Programmes'},{id:'progress',icon:'◑',label:'Progress'},{id:'ai',icon:'🤖',label:'AI Coach'}]"
+      class="nav-item" [class.active]="activePage === item.id" (click)="activePage = item.id; selectedProgramme = null">
+      <span class="nav-icon">{{ item.icon }}</span> {{ item.label }}
+    </div>
+    <div style="margin-top:auto">
+      <div class="nav-item" [class.active]="activePage === 'profile'" (click)="activePage = 'profile'">
+        <span class="nav-icon">◎</span> Profile
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="greeting">
+        <h2>{{ getDayGreeting() }}, {{ username }}</h2>
+        <p>Goal: {{ userInfo?.goal || '...' }} | {{ dayNames[today] }}</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="level-badge-top">Level 7</div>
+        <div class="user-avatar">{{ username.slice(0,2).toUpperCase() }}</div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD HOME ===== -->
+    <ng-container *ngIf="activePage === 'dashboard'">
+      <div class="stats-grid">
+        <div class="stat-card accent">
+          <div class="stat-label">Body Weight</div>
+          <div class="stat-value">{{ userInfo?.weight || '—' }} kg</div>
+          <div class="stat-sub">Goal: {{ userInfo?.goal || '—' }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Height</div>
+          <div class="stat-value">{{ userInfo?.height || '—' }} cm</div>
+          <div class="stat-sub">Your stats</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Workouts</div>
+          <div class="stat-value">18</div>
+          <div class="stat-sub">This month</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:72%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value">12 days</div>
+          <div class="stat-sub">Personal best: 21</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:57%"></div></div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div>
+          <!-- Weekly Activity -->
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-title">Weekly Activity</div>
+            <div class="mini-chart">
+              <div *ngFor="let b of weeklyBars" class="bar-wrap">
+                <div class="bar" [class.active]="b.active" [class.inactive]="!b.active" [style.height]="b.h + 'px'"></div>
+                <div class="bar-label">{{ b.day }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Workout -->
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-title">Today's Programme — Push Day</div>
+            <div class="workout-list">
+              <div *ngFor="let ex of todayExercises; let i = index" class="workout-item"
+                [style.border-color]="ex.status === 'next' ? '#39ff14' : '#222'"
+                [style.cursor]="ex.status === 'next' ? 'pointer' : 'default'"
+                (click)="handleExerciseClick(i)">
+                <div class="workout-icon wi-push">💪</div>
+                <div class="workout-info">
+                  <div class="workout-name" [style.text-decoration]="ex.status === 'done' ? 'line-through' : 'none'"
+                    [style.color]="ex.status === 'done' ? '#555' : '#e0e0e0'">{{ ex.name }}</div>
+                  <div class="workout-meta">{{ ex.meta }}</div>
+                </div>
+                <div class="workout-badge"
+                  [style.background]="ex.status === 'done' ? '#1a1a1a' : ex.status === 'next' ? '#1a2e1a' : '#1a1a2e'"
+                  [style.color]="ex.status === 'done' ? '#555' : ex.status === 'next' ? '#39ff14' : '#666'">
+                  {{ ex.status === 'done' ? 'Done ✓' : ex.status === 'next' ? 'Next →' : 'Pending' }}
+                </div>
+              </div>
+            </div>
+            <div *ngIf="allTodayDone" style="margin-top:10px;text-align:center;font-size:13px;color:#39ff14">🎉 Workout Complete! Great job!</div>
+          </div>
+
+          <!-- Strength Progress -->
+          <div class="card">
+            <div class="card-title">Strength Progress</div>
+            <div class="progress-list">
+              <div *ngFor="let l of lifts; let i = index" class="prog-item">
+                <div class="prog-label">
+                  <span style="cursor:pointer;color:#e0e0e0" (click)="editLift(i)">{{ l.name }} ✏️</span>
+                  <ng-container *ngIf="editingLift === i; else showVal">
+                    <div style="display:flex;gap:6px;align-items:center">
+                      <input type="number" [(ngModel)]="editLiftVal" style="width:60px;background:#0f0f0f;border:1px solid #39ff14;border-radius:4px;padding:2px 6px;color:#e0e0e0;font-size:12px;outline:none" />
+                      <span style="color:#555;font-size:11px">/ {{ l.goal }} kg</span>
+                      <button (click)="saveLift(i)" style="background:#39ff14;border:none;border-radius:4px;padding:2px 8px;color:#0f0f0f;font-size:11px;cursor:pointer;font-weight:bold">Save</button>
+                      <button (click)="cancelLift()" style="background:#2a2a2a;border:none;border-radius:4px;padding:2px 8px;color:#888;font-size:11px;cursor:pointer">✕</button>
+                    </div>
+                  </ng-container>
+                  <ng-template #showVal><span style="color:#e0e0e0">{{ l.current }} kg / {{ l.goal }} kg</span></ng-template>
+                </div>
+                <div class="prog-track">
+                  <div class="prog-fill" [style.width]="liftPct(l) + '%'" [style.background]="l.color"></div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#555;margin-top:8px">✏️ Click on exercise name to update weight</div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Challenge Card -->
+          <div class="challenge-card" style="margin-bottom:12px">
+            <div class="challenge-title">Daily Challenge — {{ dayNames[today] }}</div>
+            <div class="challenge-text">{{ weeklyChalls[today].name }}</div>
+            <div class="challenge-tasks" style="margin-top:10px">
+              <div *ngFor="let t of challengeTasks; let i = index" class="task-item" (click)="toggleTask(i)" style="cursor:pointer;user-select:none">
+                <div class="task-check" [class.done]="t.done">{{ t.done ? '✓' : '' }}</div>
+                <span [style.text-decoration]="t.done ? 'line-through' : 'none'" [style.color]="t.done ? '#39ff14' : '#888'">{{ t.text }}</span>
+              </div>
+            </div>
+            <div class="xp-bar-wrap">
+              <div class="xp-label"><span>XP Today</span><span>{{ xp }} / 300</span></div>
+              <div class="xp-track"><div class="xp-fill" [style.width]="xpPct + '%'"></div></div>
+            </div>
+            <div *ngIf="doneCount === challengeTasks.length" style="margin-top:8px;font-size:12px;color:#39ff14;text-align:center">🎉 Challenge Complete! +300 XP</div>
+            <div class="level-badge">⚡ Level 7 — Warrior</div>
+          </div>
+
+          <!-- Rest Timer -->
+          <div class="timer-card">
+            <div class="card-title">Rest Timer</div>
+            <div class="timer-display">
+              <div class="timer-time">{{ formatTime(seconds) }}</div>
+              <div class="timer-label">Rest between sets</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;justify-content:center">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <input type="number" min="0" max="23" [(ngModel)]="inputH" style="width:52px;background:#0f0f0f;border:0.5px solid #2a2a2a;border-radius:6px;padding:6px 8px;color:#e0e0e0;font-size:13px;outline:none;text-align:center" />
+                <span style="color:#555;font-size:11px;text-align:center">hr</span>
+              </div>
+              <span style="color:#39ff14;font-size:18px;margin-bottom:14px">:</span>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <input type="number" min="0" max="59" [(ngModel)]="inputM" style="width:52px;background:#0f0f0f;border:0.5px solid #2a2a2a;border-radius:6px;padding:6px 8px;color:#e0e0e0;font-size:13px;outline:none;text-align:center" />
+                <span style="color:#555;font-size:11px;text-align:center">min</span>
+              </div>
+              <span style="color:#39ff14;font-size:18px;margin-bottom:14px">:</span>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <input type="number" min="0" max="59" [(ngModel)]="inputS" style="width:52px;background:#0f0f0f;border:0.5px solid #2a2a2a;border-radius:6px;padding:6px 8px;color:#e0e0e0;font-size:13px;outline:none;text-align:center" />
+                <span style="color:#555;font-size:11px;text-align:center">sec</span>
+              </div>
+              <button class="btn-timer primary" (click)="setTimer()" style="margin-bottom:14px;padding:6px 10px">Set</button>
+            </div>
+            <div class="timer-btns">
+              <button class="btn-timer primary" (click)="toggleTimer()">{{ running ? 'Pause' : 'Start' }}</button>
+              <button class="btn-timer" (click)="resetTimer()">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ===== PROGRAMMES ===== -->
+    <ng-container *ngIf="activePage === 'programmes'">
+      <ng-container *ngIf="selectedProgramme === null; else sessionView">
+        <h3 style="color:#e0e0e0;margin-bottom:16px">My Programmes</h3>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+          <div *ngFor="let p of programmes; let i = index" class="card" style="cursor:pointer">
+            <div style="font-size:28px;margin-bottom:8px">{{ p.icon }}</div>
+            <div style="font-size:15px;color:#e0e0e0;font-weight:500">{{ p.name }}</div>
+            <div style="font-size:12px;color:#666;margin:4px 0">{{ p.desc }}</div>
+            <div style="font-size:11px;color:#39ff14">{{ p.exercises.length }} exercises</div>
+            <button class="btn-timer primary" style="margin-top:12px;width:100%" (click)="startWorkout(i)">Start Workout →</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #sessionView>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button (click)="selectedProgramme = null" style="background:#1a1a1a;border:0.5px solid #2a2a2a;border-radius:8px;padding:6px 12px;color:#888;font-size:12px;cursor:pointer">← Back</button>
+          <h3 style="color:#e0e0e0">{{ programmes[selectedProgramme!].icon }} {{ programmes[selectedProgramme!].name }}</h3>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#666;margin-bottom:4px">
+            <span>Progress</span><span style="color:#39ff14">{{ workoutProgress }}%</span>
+          </div>
+          <div style="height:6px;background:#2a2a2a;border-radius:3px;overflow:hidden">
+            <div style="height:100%;background:#39ff14;border-radius:3px;transition:width 0.3s" [style.width]="workoutProgress + '%'"></div>
+          </div>
+        </div>
+        <div *ngIf="allWorkoutDone" style="text-align:center;padding:20px;background:#0d1a0d;border:1px solid #39ff14;border-radius:12px;margin-bottom:16px;color:#39ff14;font-size:16px">🎉 Workout Complete! Amazing job!</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div *ngFor="let ex of workoutSession; let i = index" class="card"
+            [style.border-color]="ex.status === 'next' ? '#39ff14' : '#2a2a2a'"
+            [style.opacity]="ex.status === 'done' ? 0.6 : 1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="font-size:20px">{{ ex.status === 'done' ? '✅' : ex.status === 'next' ? '▶️' : '⏳' }}</div>
+                <div>
+                  <div [style.color]="ex.status === 'done' ? '#555' : '#e0e0e0'" style="font-size:14px;font-weight:500"
+                    [style.text-decoration]="ex.status === 'done' ? 'line-through' : 'none'">{{ ex.name }}</div>
+                  <div style="color:#555;font-size:12px">
+                    {{ ex.sets }} sets × {{ ex.reps }} reps
+                    <span *ngIf="ex.status !== 'done' && ex.completedSets > 0" style="color:#39ff14"> — {{ ex.completedSets }}/{{ ex.sets }} done</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div *ngIf="ex.kg > 0" style="display:flex;align-items:center;gap:4px">
+                  <input type="number" [(ngModel)]="ex.kg" style="width:55px;background:#0f0f0f;border:0.5px solid #2a2a2a;border-radius:6px;padding:4px 8px;color:#e0e0e0;font-size:12px;outline:none" />
+                  <span style="color:#555;font-size:11px">kg</span>
+                </div>
+                <button *ngIf="ex.status !== 'done'" (click)="completeSet(i)"
+                  [style.background]="ex.status === 'next' ? '#1a2e1a' : '#1a1a1a'"
+                  [style.border]="ex.status === 'next' ? '1px solid #39ff14' : '1px solid #2a2a2a'"
+                  [style.color]="ex.status === 'next' ? '#39ff14' : '#555'"
+                  [style.cursor]="ex.status === 'next' ? 'pointer' : 'default'"
+                  style="border-radius:8px;padding:6px 12px;font-size:12px;white-space:nowrap">
+                  Set {{ ex.completedSets + 1 }}/{{ ex.sets }} ✓
+                </button>
+                <span *ngIf="ex.status === 'done'" style="color:#39ff14;font-size:12px">Done ✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </ng-container>
+
+    <!-- ===== PROGRESS ===== -->
+    <ng-container *ngIf="activePage === 'progress'">
+      <h3 style="color:#e0e0e0;margin-bottom:16px">Progress Tracker</h3>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title">Weight Progress (kg)</div>
+        <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px 0">
+          <div *ngFor="let v of progressData; let i = index" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="font-size:10px;color:#39ff14">{{ v }}</div>
+            <div [style.height]="progressBarH(v) + 'px'" style="width:100%;border-radius:4px 4px 0 0;transition:height 0.3s"
+              [style.background]="i === progressData.length - 1 ? '#39ff14' : '#1a2e1a'"
+              [style.border]="i === progressData.length - 1 ? '1px solid #39ff14' : 'none'"></div>
+            <div style="font-size:9px;color:#555">{{ ['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Today'][i] }}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div class="stat-card">
+          <div class="stat-label">Start Weight</div>
+          <div class="stat-value" style="color:#888;font-size:16px">{{ progressData[0] }} kg</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Current</div>
+          <div class="stat-value" style="color:#39ff14;font-size:16px">{{ userInfo?.weight || 78 }} kg</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Goal</div>
+          <div class="stat-value" style="color:#00cfff;font-size:16px">{{ userInfo?.goal || '—' }}</div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ===== AI CHAT ===== -->
+    <ng-container *ngIf="activePage === 'ai'">
+      <div style="display:flex;flex-direction:column;height:calc(100vh - 120px)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="width:40px;height:40px;border-radius:50%;background:#1a2e1a;border:1.5px solid #39ff14;display:flex;align-items:center;justify-content:center;font-size:20px">🤖</div>
+          <div>
+            <div style="color:#e0e0e0;font-size:15px;font-weight:500">AI Fitness Coach</div>
+            <div style="color:#39ff14;font-size:11px">● Online</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <button *ngFor="let q of quickQuestions" (click)="setQuickQ(q)"
+            style="background:#1a1a1a;border:0.5px solid #2a2a2a;border-radius:20px;padding:4px 12px;color:#888;font-size:11px;cursor:pointer">{{ q }}</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px;background:#0f0f0f;border-radius:12px;border:0.5px solid #2a2a2a;margin-bottom:12px">
+          <div *ngFor="let msg of messages" style="display:flex;gap:8px;align-items:flex-end"
+            [style.justify-content]="msg.role === 'user' ? 'flex-end' : 'flex-start'">
+            <div *ngIf="msg.role === 'assistant'" style="width:28px;height:28px;border-radius:50%;background:#1a2e1a;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>
+            <div [style.background]="msg.role === 'user' ? '#39ff14' : '#1a1a1a'"
+              [style.color]="msg.role === 'user' ? '#0f0f0f' : '#e0e0e0'"
+              [style.border-radius]="msg.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px'"
+              style="max-width:70%;padding:10px 14px;font-size:13px;line-height:1.5">{{ msg.content }}</div>
+            <div *ngIf="msg.role === 'user'" style="width:28px;height:28px;border-radius:50%;background:#1a2e1a;border:1px solid #39ff14;display:flex;align-items:center;justify-content:center;font-size:11px;color:#39ff14;font-weight:bold;flex-shrink:0">{{ username.slice(0,1).toUpperCase() }}</div>
+          </div>
+          <div *ngIf="loading" style="display:flex;gap:8px;align-items:flex-end">
+            <div style="width:28px;height:28px;border-radius:50%;background:#1a2e1a;display:flex;align-items:center;justify-content:center;font-size:14px">🤖</div>
+            <div style="padding:10px 14px;border-radius:16px;background:#1a1a1a;border:0.5px solid #2a2a2a">
+              <div style="display:flex;gap:4px">
+                <div *ngFor="let d of [0,1,2]" class="dot-pulse"></div>
+              </div>
+            </div>
+          </div>
+          <div #messagesEnd></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input type="text" [(ngModel)]="chatInput" (keydown)="handleChatKey($event)" placeholder="Ask your AI coach anything..."
+            style="flex:1;background:#141414;border:0.5px solid #2a2a2a;border-radius:24px;padding:12px 18px;color:#e0e0e0;font-size:13px;outline:none" />
+          <button (click)="sendMessage()" [disabled]="loading || !chatInput.trim()"
+            [style.background]="chatInput.trim() ? '#39ff14' : '#1a1a1a'"
+            style="width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">➤</button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ===== PROFILE ===== -->
+    <ng-container *ngIf="activePage === 'profile'">
+      <h3 style="color:#e0e0e0;margin-bottom:16px">Profile</h3>
+      <div class="card" style="max-width:400px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <div class="user-avatar" style="width:60px;height:60px;font-size:20px">{{ username.slice(0,2).toUpperCase() }}</div>
+          <div>
+            <div style="color:#e0e0e0;font-size:16px;font-weight:500">{{ username }}</div>
+            <div style="color:#39ff14;font-size:12px">Level 7 — Warrior ⚡</div>
+          </div>
+        </div>
+        <div *ngFor="let item of [{label:'Email',val:userInfo?.email},{label:'Goal',val:userInfo?.goal},{label:'Weight',val:userInfo?.weight ? userInfo.weight + ' kg' : null},{label:'Height',val:userInfo?.height ? userInfo.height + ' cm' : null}]"
+          style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid #2a2a2a">
+          <span style="color:#666;font-size:13px">{{ item.label }}</span>
+          <span style="color:#e0e0e0;font-size:13px">{{ item.val || '—' }}</span>
+        </div>
+        <button class="btn-timer" style="margin-top:16px;width:100%;color:#ff4444;border-color:#ff4444" (click)="handleLogout()">Logout</button>
+      </div>
+    </ng-container>
+  </div>
+</div>

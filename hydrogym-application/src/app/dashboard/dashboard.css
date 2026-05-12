@@ -1,0 +1,70 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { background: #0f0f0f; min-height: 100vh; color: #e0e0e0; display: flex; }
+.sidebar { position: fixed; left: 0; top: 0; height: 100%; width: 200px; background: #141414; border-right: 0.5px solid #2a2a2a; display: flex; flex-direction: column; padding: 1.5rem 1rem; z-index: 10; }
+.logo { font-size: 18px; font-weight: 700; color: #e0e0e0; margin-bottom: 2rem; letter-spacing: 1px; }
+.logo span { color: #39ff14; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; cursor: pointer; font-size: 13px; color: #888; transition: all 0.2s; }
+.nav-item:hover { background: #1e1e1e; color: #e0e0e0; }
+.nav-item.active { background: #1a2e1a; color: #39ff14; }
+.nav-icon { font-size: 14px; }
+.main { margin-left: 200px; padding: 1.5rem; width: 100%; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.greeting h2 { font-size: 20px; font-weight: 500; }
+.greeting p { font-size: 13px; color: #666; margin-top: 2px; }
+.level-badge-top { font-size: 12px; color: #39ff14; background: #0d1a0d; border: 0.5px solid #39ff14; padding: 4px 12px; border-radius: 6px; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #1a2e1a; border: 1.5px solid #39ff14; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #39ff14; font-weight: 500; }
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.stat-card { background: #141414; border: 0.5px solid #2a2a2a; border-radius: 12px; padding: 1rem; }
+.stat-card.accent { border-color: #39ff14; background: #0d1a0d; }
+.stat-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-value { font-size: 22px; font-weight: 500; }
+.stat-card.accent .stat-value { color: #39ff14; }
+.stat-sub { font-size: 11px; color: #555; margin-top: 4px; }
+.stat-bar { height: 3px; background: #2a2a2a; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.stat-bar-fill { height: 100%; background: #39ff14; border-radius: 2px; }
+.content-grid { display: grid; grid-template-columns: 1fr 280px; gap: 12px; }
+.card { background: #141414; border: 0.5px solid #2a2a2a; border-radius: 12px; padding: 1rem; }
+.card-title { font-size: 13px; font-weight: 500; color: #e0e0e0; margin-bottom: 1rem; }
+.workout-list { display: flex; flex-direction: column; gap: 8px; }
+.workout-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #0f0f0f; border-radius: 8px; border: 0.5px solid #222; transition: all 0.2s; }
+.workout-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.wi-push { background: #1a2e1a; }
+.workout-info { flex: 1; }
+.workout-name { font-size: 13px; color: #e0e0e0; }
+.workout-meta { font-size: 11px; color: #555; margin-top: 2px; }
+.workout-badge { font-size: 10px; padding: 3px 8px; border-radius: 4px; background: #1a2e1a; color: #39ff14; }
+.mini-chart { height: 80px; display: flex; align-items: flex-end; gap: 4px; padding: 0 0 4px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { width: 100%; border-radius: 3px 3px 0 0; }
+.bar.active { background: #39ff14; }
+.bar.inactive { background: #2a2a2a; }
+.bar-label { font-size: 9px; color: #555; }
+.progress-list { display: flex; flex-direction: column; gap: 10px; }
+.prog-item { display: flex; flex-direction: column; gap: 4px; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; color: #888; }
+.prog-track { height: 4px; background: #2a2a2a; border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+.challenge-card { background: #0d1a0d; border: 0.5px solid #39ff14; border-radius: 12px; padding: 1rem; }
+.challenge-title { font-size: 11px; color: #39ff14; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.challenge-text { font-size: 13px; color: #e0e0e0; }
+.challenge-tasks { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.task-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #888; }
+.task-check { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #39ff14; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #39ff14; flex-shrink: 0; }
+.task-check.done { background: #39ff14; color: #0f0f0f; }
+.xp-bar-wrap { margin-top: 10px; }
+.xp-label { display: flex; justify-content: space-between; font-size: 11px; color: #555; margin-bottom: 4px; }
+.xp-track { height: 6px; background: #1a2e1a; border-radius: 3px; overflow: hidden; }
+.xp-fill { height: 100%; background: #39ff14; border-radius: 3px; transition: width 0.3s; }
+.level-badge { display: inline-flex; align-items: center; gap: 6px; background: #1a2e1a; border: 0.5px solid #39ff14; border-radius: 6px; padding: 4px 10px; font-size: 12px; color: #39ff14; margin-top: 8px; }
+.timer-card { background: #141414; border: 0.5px solid #2a2a2a; border-radius: 12px; padding: 1rem; }
+.timer-display { text-align: center; padding: 10px 0; }
+.timer-time { font-size: 32px; font-weight: 500; color: #39ff14; font-family: monospace; letter-spacing: 2px; }
+.timer-label { font-size: 11px; color: #555; margin-top: 4px; }
+.timer-btns { display: flex; gap: 8px; margin-top: 10px; }
+.btn-timer { flex: 1; padding: 8px; border-radius: 6px; border: 0.5px solid #2a2a2a; background: #0f0f0f; color: #e0e0e0; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.btn-timer.primary { border-color: #39ff14; color: #39ff14; background: #0d1a0d; }
+.btn-timer:hover { opacity: 0.8; }
+@keyframes pulse { 0%,100% { opacity:0.3; transform:scale(0.8); } 50% { opacity:1; transform:scale(1.2); } }
+.dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: #39ff14; animation: pulse 1s infinite; }
+.dot-pulse:nth-child(2) { animation-delay: 0.2s; }
+.dot-pulse:nth-child(3) { animation-delay: 0.4s; }

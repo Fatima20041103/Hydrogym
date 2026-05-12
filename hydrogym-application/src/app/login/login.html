@@ -1,0 +1,14 @@
+<div class="container">
+  <div class="card">
+    <h1 class="logo">HYDRO<span>GYM</span></h1>
+    <h2 class="title">Login</h2>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <input class="input" type="text" placeholder="Username" [(ngModel)]="username" />
+    <input class="input" type="password" placeholder="Password" [(ngModel)]="password" />
+    <button class="btn" (click)="handleLogin()">Login</button>
+    <p class="link">
+      Don't have an account?
+      <span class="link-span" routerLink="/register">Register</span>
+    </p>
+  </div>
+</div>

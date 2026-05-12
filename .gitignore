@@ -1,0 +1,61 @@
+# =========================
+# Angular Frontend
+# hydrogym-application
+# =========================
+
+hydrogym-application/node_modules/
+hydrogym-application/dist/
+hydrogym-application/.angular/
+hydrogym-application/coverage/
+hydrogym-application/.sass-cache/
+
+# logs
+hydrogym-application/npm-debug.log*
+hydrogym-application/yarn-debug.log*
+hydrogym-application/yarn-error.log*
+
+# =========================
+# Spring Boot Backend
+# Application Fiteness
+# =========================
+
+Application Fiteness/target/
+Application Fiteness/build/
+Application Fiteness/.gradle/
+
+# logs
+Application Fiteness/*.log
+
+# env files
+Application Fiteness/.env
+
+# uploads
+Application Fiteness/uploads/
+
+# =========================
+# IDE Files
+# =========================
+
+.idea/
+.vscode/
+*.iml
+
+# =========================
+# OS Files
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# Java
+# =========================
+
+*.class
+
+# =========================
+# Temporary Files
+# =========================
+
+tmp/
+temp/
